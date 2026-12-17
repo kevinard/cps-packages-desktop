@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libfprint, the fingerprint reader library.
+build architecture="x86_64" epoch=1785018985 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/python"
+        package "library/cairo"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libgudev"
+        package "library/libgusb"
+        package "library/openssl"
+        package "library/pixman"
+        package "library/systemd"
+        package "library/umockdev"
+        package "library/python-cairo"
+        package "library/python-gobject"
+    }
+    version "1.94.100-1" upstream-version="1.94.100"
+    manifest "package.kdl" sha256="7c695d16ba4be9fe660f9ec38c6a14d75c0e83b85a61fd6f12a9ab7d57311f15"
+    source "libfprint-v1.94.100.tar.gz" size=11906063 sha256="edc90e02f330a7595ceaf37f2c6ec32ed43541347fe936d3273b0bb2524fd19c" {
+        url "https://gitlab.freedesktop.org/libfprint/libfprint/-/archive/v1.94.100/libfprint-v1.94.100.tar.gz"
+    }
+    script """
+    tar -xf /sources/libfprint-v1.94.100.tar.gz
+    cd libfprint-v1.94.100
+    meson setup build --prefix=/usr --buildtype=release \\
+        -Ddrivers=all -Ddoc=false -Dinstalled-tests=false
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/libfprint"
+    """
+}

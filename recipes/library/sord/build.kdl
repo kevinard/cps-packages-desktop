@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Sord, a lightweight in-memory RDF store.
+build architecture="x86_64" epoch=1770755191 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/pcre2"
+        package "library/serd"
+        package "library/zix"
+    }
+    version "0.16.22-1" upstream-version="0.16.22"
+    manifest "package.kdl" sha256="77e7ab477540f112726e079a43914ec5a29a195acc1b0e01ffee03e763889aa4"
+    manifest "apps-sord.kdl" sha256="896516afa6ca3888fb6695a62eae2c3cf546eedc5419235a0de3c05673a099a4"
+    source "sord-0.16.22.tar.xz" size=107548 sha256="bb23b34b216579136795d518cffa73d91cf205594ce9accebfd408afb839173f" {
+        url "https://download.drobilla.net/sord-0.16.22.tar.xz"
+    }
+    script """
+    tar -xf /sources/sord-0.16.22.tar.xz
+    cd sord-0.16.22
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -Ddocs=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/sord" COPYING LICENSES/*
+    """
+}

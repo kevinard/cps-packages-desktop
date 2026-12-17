@@ -1,0 +1,63 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GVfs, the virtual filesystem implementation for GIO.
+build architecture="x86_64" epoch=1789114494 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "devel/libxslt-tools"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "library/glib"
+        package "apps/glib"
+        package "apps/gsettings-desktop-schemas"
+        package "library/dbus"
+        package "library/libxml2"
+        package "library/libgcrypt"
+        package "library/libcap"
+        package "library/polkit"
+        package "library/systemd"
+        package "library/libgudev"
+        package "library/fuse3"
+        package "library/libusb"
+        package "library/libsoup3"
+        package "library/gcr-4"
+        package "library/libsecret"
+        package "library/libsmbclient"
+        package "library/avahi"
+        package "library/udisks2"
+        package "library/libbluray"
+        package "library/libcdio"
+        package "library/libcdio-paranoia"
+        package "library/libimobiledevice"
+        package "library/libplist"
+        package "library/libgphoto2"
+        package "library/libmtp"
+    }
+    version "1.62.0-1" upstream-version="1.62.0"
+    manifest "package.kdl" sha256="26775b56e6161da340c201db13583868f903717103aebb965a1b6df72714b6b1"
+    manifest "gvfs-afc.kdl" sha256="bd88356d7acc966eb5a2f4cc590820f3487092055714c01a25b94516bdac4491"
+    manifest "gvfs-dnssd.kdl" sha256="813e129bf7b278f20192176e492d1238cd8003aec04938c34f5f3c9fd6093ed4"
+    manifest "gvfs-gphoto2.kdl" sha256="ce8a43ba5618a6ffd7495c66e0b7513d4770be9acd1bae34494c392e966683ff"
+    manifest "gvfs-mtp.kdl" sha256="62e97406bacb40d8792dd90859cdabb9cbb1a7bda5bd4a2faa1959b5ff235475"
+    manifest "gvfs-smb.kdl" sha256="7ea5c5dc702a72e002b3e4ac31103c8d96cba99b1f1c1cec5fdeeb945e0517ec"
+    source "gvfs-1.62.0.tar.xz" size=1312228 sha256="dd8e6c255fd3bed5eeb190b59027c88b38e63c1be0932ddce9cfeb48f3c43d0f" {
+        url "https://download.gnome.org/sources/gvfs/1.62/gvfs-1.62.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/gvfs-1.62.0.tar.xz -C /build
+    cd /build/gvfs-1.62.0
+    # xsltproc finds the DocBook stylesheets for the man pages through the
+    # catalog; toolchains do not run docbook-xml's catalog trigger.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    meson setup build --prefix=/usr --buildtype=release -Dman=true \\
+        -Dsystemduserunitdir=/usr/lib/systemd/user -Dtmpfilesdir=/usr/lib/tmpfiles.d \\
+        -Dgoa=false -Donedrive=false -Dnfs=false -Dsmb=true -Dwsdd=false
+    meson compile -C build
+    meson test -C build --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    for package in gvfs gvfs-afc gvfs-dnssd gvfs-gphoto2 gvfs-mtp gvfs-smb; do
+        install -Dm644 COPYING "$DESTDIR/usr/share/licenses/$package/COPYING"
+    done
+    """
+}

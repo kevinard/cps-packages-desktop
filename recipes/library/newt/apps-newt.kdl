@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/newt" publisher="canopa-desktop" summary="Terminal dialog toolkit and Whiptail with Python snack bindings (tools)" license="LGPL-2.0-only" homepage="https://pagure.io/newt" {
+    require "system/glibc"
+    require "system/gpm"
+    require "library/newt" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

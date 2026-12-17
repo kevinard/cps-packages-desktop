@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GeoClue, the D-Bus geolocation service, and libgeoclue.
+build architecture="x86_64" epoch=1782980772 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "devel/vala"
+        package "library/avahi"
+        package "library/glib"
+        package "apps/glib"
+        package "library/json-glib"
+        package "library/libnotify"
+        package "library/libsoup3"
+        package "library/modemmanager"
+        package "library/systemd"
+    }
+    version "2.8.2-1" upstream-version="2.8.2"
+    manifest "package.kdl" sha256="e49ea2beb5971050ad2079d4a232010dbe369503b5c983eee7905d3567882f3c"
+    manifest "system-geoclue.kdl" sha256="1468dbfe687f04a5416fd2e2a9a08d8153cd38bcc03f534835f3578c34f98686"
+    source "geoclue-2.8.2.tar.bz2" size=115910 sha256="d4d65933b704d4c8d4ca9747dc511b883e35099abe534c8560f2aab3017e4cd4" {
+        url "https://gitlab.freedesktop.org/geoclue/geoclue/-/archive/2.8.2/geoclue-2.8.2.tar.bz2"
+    }
+    script """
+    tar -xf /sources/geoclue-2.8.2.tar.bz2
+    cd geoclue-2.8.2
+    # Lock the service account's password, as Arch does.
+    sed -i 's/^u /u! /' data/geoclue-sysusers.conf.in
+    meson setup build --prefix=/usr --buildtype=release \\
+        -Ddbus-srv-user=geoclue -Dgtk-doc=false
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 /dev/stdin "$DESTDIR/usr/lib/tmpfiles.d/geoclue.conf" <<'TMPFILES'
+    d /var/lib/geoclue 0755 geoclue geoclue -
+    TMPFILES
+    install -Dm644 COPYING COPYING.LIB -t "$DESTDIR/usr/share/licenses/geoclue"
+    """
+}

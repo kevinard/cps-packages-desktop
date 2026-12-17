@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: ALSA Use Case Manager profiles, which alsa-lib
+// reads to set up the mixers of laptop sound cards (SOF, HDA).
+build architecture="x86_64" epoch=1781269185 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "1.2.16.1-1" upstream-version="1.2.16.1"
+    manifest "package.kdl" sha256="5eabcf1df45fec83d53d9d81d2e565467b8056f57a6a08bb633aae859c4cba76"
+    source "alsa-ucm-conf-1.2.16.1.tar.bz2" size=84298 sha256="cf3d1c07e089a83c4ece2c20f05dd6a8aab7fcd108768c38811386880575492b" {
+        url "https://www.alsa-project.org/files/pub/lib/alsa-ucm-conf-1.2.16.1.tar.bz2"
+    }
+    script """
+    tar -xf /sources/alsa-ucm-conf-1.2.16.1.tar.bz2
+    cd alsa-ucm-conf-1.2.16.1
+    install -d "$DESTDIR/usr/share/alsa"
+    cp -R ucm2 "$DESTDIR/usr/share/alsa/"
+    find "$DESTDIR/usr/share/alsa" -type d -exec chmod 755 {} + -o -type f -exec chmod 644 {} +
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/alsa-ucm-conf/LICENSE"
+    """
+}

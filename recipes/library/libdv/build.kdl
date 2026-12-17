@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libdv, a DV video codec library.
+build architecture="x86_64" epoch=1159215398 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/popt"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "package.kdl" sha256="13875823cfbc6d6905b8c5f98ce88c0535db23b57e87021a89b78d071313cb22"
+    manifest "apps-libdv-tools.kdl" sha256="d6b7d96514d3d092d9f7695c543c380ed36f7ee7a952bebcf5b742ca9ef8b30a"
+    source "libdv-1.0.0.tar.gz" size=574565 sha256="a305734033a9c25541a59e8dd1c254409953269ea7c710c39e540bd8853389ba" {
+        url "https://downloads.sourceforge.net/libdv/libdv-1.0.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/libdv-1.0.0.tar.gz
+    cd libdv-1.0.0
+    ./configure --prefix=/usr --disable-static --disable-gtk --disable-xv --disable-sdl
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libdv/COPYING"
+    """
+}

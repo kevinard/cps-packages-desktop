@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libndp 1.9-1 (BLFS 13.1-systemd,
+// batch network-xml).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/libndp.html#libndp
+build architecture="x86_64" epoch=1719571876 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.9-2" upstream-version="1.9"
+    manifest "package.kdl" sha256="cbd8562fc36667d45838188e0b15a32416593cd92bb817a96fb03f3e0d96909a"
+    manifest "system-libndp-tools.kdl" sha256="1c2cab2116fd21558e2feef051d65a4aeefccdc7500c894820d5640f43822f42"
+    source "libndp-1.9.tar.gz" size=374953 sha256="a8ab214e01dc3a9b615276905395637f391298c84d77651f0cbf0b1082dd2dd4" {
+        url "https://ftp.osuosl.org/pub/blfs/conglomeration/libndp/libndp-1.9.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Book/source guidance: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/libndp.html#libndp
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/libndp
+    mkdir -p "$build"
+    tar -xf libndp-1.9.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-static
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

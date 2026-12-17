@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: ORC, the Optimized Inner Loop Runtime Compiler used by GStreamer.
+build architecture="x86_64" epoch=1788944984 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+    }
+    version "0.4.44-1" upstream-version="0.4.44"
+    manifest "package.kdl" sha256="21a060fbb7902ace66178046920b1bb2fad298857ecfd0c468b044c901cac15b"
+    manifest "devel-orc.kdl" sha256="0eb5e212ef30c781b2a00543f2161e5b35567cda570f6f22fd40d945b71401f4"
+    source "orc-0.4.44.tar.xz" size=317600 sha256="4aeb97aea2b58224029dc2b23d7d064cfa990cb4fb8c4da440bcbe9c95bc5d2d" {
+        url "https://gstreamer.freedesktop.org/src/orc/orc-0.4.44.tar.xz"
+    }
+    script """
+    tar -xf /sources/orc-0.4.44.tar.xz
+    cd orc-0.4.44
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dhotdoc=disabled -Dbenchmarks=disabled -Dexamples=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/orc/COPYING"
+    """
+}

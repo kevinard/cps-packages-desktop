@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libimobiledevice, a library for the native protocols of iOS devices.
+build architecture="x86_64" epoch=1760112574 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libplist"
+        package "library/libimobiledevice-glue"
+        package "library/libusbmuxd"
+        package "library/libtatsu"
+        package "library/openssl"
+        package "library/readline"
+        package "library/ncurses"
+    }
+    version "1.4.0-1" upstream-version="1.4.0"
+    manifest "package.kdl" sha256="5e16fa3b81742a043ad9cf55e14355c95f8033c7173d296f7ae6713fc6a895da"
+    manifest "apps-libimobiledevice-tools.kdl" sha256="675fb00c47e6e2d2a3a219689b701a3a43a8d324fce979eaf66a977a12651627"
+    source "libimobiledevice-1.4.0.tar.bz2" size=714628 sha256="23cc0077e221c7d991bd0eb02150a0d49199bcca1ddf059edccee9ffd914939d" {
+        url "https://github.com/libimobiledevice/libimobiledevice/releases/download/1.4.0/libimobiledevice-1.4.0.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libimobiledevice-1.4.0.tar.bz2 -C /build
+    cd /build/libimobiledevice-1.4.0
+    ./configure --prefix=/usr --disable-static --without-cython
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libimobiledevice" COPYING COPYING.LESSER
+    """
+}

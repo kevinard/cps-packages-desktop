@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: iio-sensor-proxy, the D-Bus proxy for accelerometer, light and proximity sensors.
+build architecture="x86_64" epoch=1772479191 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libgudev"
+        package "library/polkit"
+        package "library/systemd"
+    }
+    version "3.9-1" upstream-version="3.9"
+    manifest "package.kdl" sha256="e0979dbcac3d51aba09aecde3491a2df954e517fe633627d910f00c313dba979"
+    source "iio-sensor-proxy-3.9.tar.gz" size=78940 sha256="af5edd307dcfa52dc3a242d13b7cc756e90a71640caf332efbad960e21649ae4" {
+        url "https://gitlab.freedesktop.org/hadess/iio-sensor-proxy/-/archive/3.9/iio-sensor-proxy-3.9.tar.gz"
+    }
+    script """
+    tar -xf /sources/iio-sensor-proxy-3.9.tar.gz
+    cd iio-sensor-proxy-3.9
+    meson setup build --prefix=/usr --buildtype=release -Dssc-support=disabled
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/iio-sensor-proxy"
+    """
+}
