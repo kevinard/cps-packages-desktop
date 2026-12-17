@@ -3,4 +3,7 @@ tree publisher="canopa-desktop" {
     worker-environment "build/sandbox"
     upstream "canopa" cache="../cps-packages/.cache"
     forbid-prefix "var"
+    exclusive "apps/canopa"
+    exclusive "apps/canopa-compositor"
+    exclusive "library/boost"
 }
