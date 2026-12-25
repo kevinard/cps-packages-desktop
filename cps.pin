@@ -2,5 +2,5 @@
 # and tested against. Keep aligned with cps-packages.
 #
 # Read by tools/cps.sh (POSIX sh: KEY=value, no spaces around "=").
-CPS_COMMIT=b3a166f7cc300d50b50dc2be3ec2ba4b946d9e2d
+CPS_COMMIT=6998925614a2dd043ed14fa1b18988894c02c0c4
 CPS_URL=https://github.com/kevinard/cps.git
