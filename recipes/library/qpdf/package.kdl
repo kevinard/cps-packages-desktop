@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/qpdf" publisher="canopa-desktop" summary="Content-preserving PDF transformation library (libqpdf)" license="Apache-2.0" homepage="https://qpdf.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

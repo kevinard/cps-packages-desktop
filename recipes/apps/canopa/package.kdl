@@ -10,8 +10,11 @@ package "apps/canopa" publisher="canopa-desktop" summary="Canopa desktop environ
     require "apps/glib"
     require "apps/gvfs"
     require "apps/libqalculate-tools"
-    // rsvg-convert, for printing SVG documents.
+    // Print workers run gs, rsvg-convert and pdftocairo; Files' PDF
+    // previews use Poppler's pdfinfo and pdftoppm.
+    require "apps/ghostscript"
     require "apps/librsvg-tools"
+    require "apps/poppler"
     // The upstream frontend (outside Canopa sessions), its systemd unit that
     // this package's drop-in redirects, and the image validators.
     require "apps/xdg-desktop-portal" version=">=1.22.1"
@@ -35,9 +38,10 @@ package "apps/canopa" publisher="canopa-desktop" summary="Canopa desktop environ
     require "system/udisks2"
     require "system/upower"
     require "system/wireplumber"
-    // Loaded at run time by winit, xkbcommon-dl and wgpu.
+    // Loaded at run time by winit, xkbcommon-dl, wgpu and the print workers.
     require "library/libxkbcommon"
     require "library/mesa"
+    require "library/qpdf"
     require "library/vulkan-loader"
     require "library/wayland"
     collect "usr/**"

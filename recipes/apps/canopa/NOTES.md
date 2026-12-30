@@ -57,11 +57,11 @@ The script is the PKGBUILD's `build()` and `package()`:
   integration). Arch's optional dependencies (stasis, niri, NetworkManager,
   BlueZ, geoclue, accountsservice, orca, squeekboard...) are not required.
 
-Printing needs programs that the tree does not package yet, which Arch's
-`canopa` depends on: Ghostscript (`gs`), qpdf (`libqpdf`) and poppler
-(`pdftocairo`; Files also draws PDF previews with `pdftoppm`). Print is off
-by default, so the desktop works without them; add the recipes and the
-requirements before turning it on.
+Printing uses `apps/ghostscript` (`gs`), `apps/poppler` (`pdftocairo`),
+`apps/librsvg-tools` (`rsvg-convert`) and `library/qpdf`, whose
+`libqpdf.so.30` the print layout worker loads at run time. Files draws PDF
+previews and thumbnails with Poppler's `pdfinfo` and `pdftoppm`. Print is
+off by default.
 
 The frontend does not replace `apps/xdg-desktop-portal`: a systemd user
 drop-in points `xdg-desktop-portal.service` at the wrapper, which runs the

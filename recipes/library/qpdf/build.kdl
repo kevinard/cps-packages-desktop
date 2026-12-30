@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: qpdf, the PDF transformation library (libqpdf) and its tools.
+build architecture="x86_64" epoch=1797809799 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/gnutls"
+        package "library/libjpeg"
+        package "library/zlib"
+    }
+    version "12.4.4-1" upstream-version="12.4.4"
+    manifest "package.kdl" sha256="77c4375cdc133151dec3f3c798cc8ec0e1250af89daa8f257dc7cf0992d648d0"
+    manifest "apps-qpdf.kdl" sha256="aabadab3af2661de57ce465af81ef4bfb4546419980582f48479cb16f03818b6"
+    source "qpdf-12.4.4.tar.gz" size=19774164 sha256="a01a144904e591f075ffb9e9e559efb52996279badd88ac46d662d3bbc5e36ef" {
+        url "https://github.com/qpdf/qpdf/releases/download/v12.4.4/qpdf-12.4.4.tar.gz"
+    }
+    script """
+    tar -xf /sources/qpdf-12.4.4.tar.gz
+    cd qpdf-12.4.4
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release \\
+        -DBUILD_STATIC_LIBS=OFF -DREQUIRE_CRYPTO_GNUTLS=ON -DUSE_IMPLICIT_CRYPTO=OFF -DBUILD_DOC=OFF
+    cmake --build build
+    LC_ALL=C.UTF-8 ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    rm -r "$DESTDIR/usr/share/doc"
+    install -Dm644 completions/bash/qpdf "$DESTDIR/usr/share/bash-completion/completions/qpdf"
+    install -Dm644 completions/zsh/_qpdf "$DESTDIR/usr/share/zsh/site-functions/_qpdf"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qpdf" LICENSE.txt NOTICE.md Artistic-2.0
+    """
+}
