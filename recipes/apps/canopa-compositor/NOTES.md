@@ -6,26 +6,29 @@
 - Releases: none. Take the `niri` commit from Canopa's `packaging/forks.json`
   at the Canopa commit that `apps/canopa` builds.
 - Source: GitHub's codeload archive of fork commit
-  `6db15b7150183e114663141418c9e44c0880e0b5` (base: niri `0e0d706c`,
+  `f1a11e6fa47915500f985f52f614e9dd255abf44` (base: niri `0e0d706c`,
   workspace version 26.4.0), the URL and archive that `forks.json` pins; the
   SHA-256 matches its `archive_sha256`.
 - Arch: Canopa's own `packaging/arch/PKGBUILD.in` (`package_canopa-compositor`);
   the build and tests follow Arch's niri PKGBUILD.
 
 The version follows Canopa's, as the Arch split package does: 0.1.0 is
-Canopa at `f31ba5b1`, whose Shell and Settings speak the
+Canopa at `6ad43e01`, whose Shell and Settings speak the
 `canopa-niri-protocol` and `niri-ipc` of this same Niri commit. Move this
 recipe's pin together with `apps/canopa` whenever `forks.json` changes.
 
 ## Build
 
-The crates come from `canopa-compositor-0.1.0-vendor.tar.gz`, which
+The crates come from `canopa-compositor-f1a11e6fa4-vendor.tar.gz`, which
 `sources.sh` writes with `tools/cargo-vendor.sh` from Niri's `Cargo.lock`.
 That lockfile pins `smithay` and `smithay-drm-extras` to the
-`kevinard/smithay` fork (commit `50c9a795`) as a git dependency; `cargo
-vendor` vendors it like any crate, but the archive's `config.toml` only
-replaces crates.io, so the script appends a source replacement for each
-locked git source.
+`kevinard/smithay` fork (commit `7e3f87a1`) as a git dependency; the
+archive holds it like any crate, and its `config.toml` replaces that
+source. The archive's name carries the commit, so a cached one from
+another commit is never used.
+
+Niri's `libdisplay-info-sys` 0.4 crate accepts libdisplay-info from 0.1 up
+to 0.4, so it builds with the tree's 0.3.0 and does not hold it back.
 
 Cargo builds `niri` with its default features (`dbus`, `systemd`,
 `xdp-gnome-screencast`), as `scripts/build-niri.py` does, with
