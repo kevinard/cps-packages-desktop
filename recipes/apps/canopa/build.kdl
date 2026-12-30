@@ -47,7 +47,7 @@ build architecture="x86_64" epoch=1798578554 {
         allow "socket:inet" "socket:inet6"
     }
     version "0.1.0-1" upstream-version="0.1.0"
-    manifest "package.kdl" sha256="fcb0fb0d3d1eeb31a59343992ef28dafeb07eb1fee159c9eb210be79a7c633b6"
+    manifest "package.kdl" sha256="3c75eb5fe311a32dcfe1309d512092f3556694f7618262cb56cc1f8eca04ed6b"
     manifest "login.kdl" sha256="a6b58ec0d201fbd86f98eae451f9cd516042d1c6c8d5f21f01d2ba87103e05f3"
     manifest "oo7.kdl" sha256="e668e49bd7174f14174d15ffac25307d89da238bda86ad3ac26365f991ae17c6"
     source "canopa-6ad43e010f4b184c20b937f05ee47a760ce836c6.tar.gz" size=6088664 sha256="905b050f771d97a07c80de138e08c505a8b553c69ddc0aea963da0381afa29f9" {

@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/qpdf" publisher="canopa-desktop" summary="qpdf, fix-qdf and zlib-flate PDF tools" license="Apache-2.0" homepage="https://qpdf.org/" {
+    require "system/glibc"
+    require "library/qpdf" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/man/**"
+    collect "usr/share/zsh/**"
+}
