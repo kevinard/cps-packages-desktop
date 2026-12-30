@@ -1,0 +1,9 @@
+schema-version 1 kind="tree-updates"
+updates {
+    // High-priority security recipes (--watchlist-only)
+    watchlist "library/ghostscript" "library/nspr" "library/nss" "library/poppler"
+
+    // Flat HTML directory servers whose parent directory lists release tarballs
+    directory-host "ftpmirror.gnu.org" "poppler.freedesktop.org" "www.gnupg.org"
+    directory-host "www.openprinting.org" "xorg.freedesktop.org"
+}
