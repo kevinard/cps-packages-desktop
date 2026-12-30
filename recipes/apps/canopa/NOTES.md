@@ -2,13 +2,14 @@
 
 - Upstream: https://github.com/kevinard/canopa
 - Releases: none yet. Version 0.1.0 is commit
-  `f31ba5b19f17d032556f9be4b0fee4271574f961` (`origin/main`, 2026-12-02),
+  `6ad43e010f4b184c20b937f05ee47a760ce836c6` (`origin/main`, 2026-12-29),
   the version Canopa's Arch package also calls 0.1.0.
 - Source: GitHub's codeload archive of that commit. The portal frontend
   comes from the codeload archive of `kevinard/xdg-desktop-portal` commit
   `5272cf5b` and the official `xdg-desktop-portal-1.22.1.tar.xz` release
-  (its fork base), both pinned with the same SHA-256 in Canopa's
-  `packaging/forks.json`.
+  (its fork base), and the print workers' CUPS client from the codeload
+  archive of `kevinard/cups` commit `f72f6fe2`, all pinned with the same
+  SHA-256 in Canopa's `packaging/forks.json`.
 - Arch: Canopa's own `packaging/arch/PKGBUILD.in` (packages `canopa`,
   `canopa-login`, `canopa-oo7`; `canopa-compositor` is
   `apps/canopa-compositor` here).
@@ -18,15 +19,6 @@ the `niri` commit of the new `forks.json`: `niri-ipc` and
 `canopa-niri-protocol` here come from that commit, and the Shell speaks
 the protocol of the compositor it ships with.
 
-## Patches
-
-- `0001-link-the-polkit-bridge-first.patch`: `crates/canopa-polkit/build.rs`
-  printed polkit-agent-1's pkg-config link flags before the static
-  `canopa_polkit_bridge` archive. rustc links with `--as-needed`, so the
-  linker dropped GLib and polkit before reaching the archive that needs
-  them, and the lib test target failed to link. The patch prints the link
-  flags after the archive. Not upstream; it belongs in kevinard/canopa.
-
 ## Build
 
 Bindgen uses the resource headers from Canopa's Clang toolchain.
@@ -34,12 +26,13 @@ Bindgen uses the resource headers from Canopa's Clang toolchain.
 The script is the PKGBUILD's `build()` and `package()`:
 
 - `cargo build --workspace --bins --release`, offline, with the crates from
-  `canopa-0.1.0-vendor.tar.gz` (`sources.sh`, `tools/cargo-vendor.sh`).
+  `canopa-6ad43e010f-vendor.tar.gz` (`sources.sh`, `tools/cargo-vendor.sh`).
   `Cargo.lock` pins Canopa's forks of Iced, winit, exwlshelleventloop,
   reis and Niri's `niri-ipc`/`canopa-niri-protocol` as git dependencies;
-  `cargo vendor` vendors them, but the archive's `config.toml` only
-  replaces crates.io, so the script appends a source replacement for each
-  locked git source. `scripts/cargo.sh` (a free-space guard) is not used.
+  the archive holds them too, and its `config.toml` replaces each of those
+  sources. The archive's name carries the commit, so a cached one from
+  another commit is never used. `scripts/cargo.sh` (a free-space guard) is
+  not used.
 - `canopa-keyring-prompter` is compiled from `packaging/keyring/*.c`
   against gcr 3 (`gcr-ui-3`, `library/gcr`).
 - `scripts/build-xdg-portal-compat.py` checks both portal archives against
@@ -48,13 +41,27 @@ The script is the PKGBUILD's `build()` and `package()`:
   (`--libexecdir=/usr/lib`). Flatpak is not in the tree, so the Flatpak
   interfaces are left out (`auto`); GeoClue (`library/geoclue`, sys group)
   enables the Location portal.
+- `scripts/build-cups-authentication.py` builds only `libcups.so.2` from
+  the CUPS fork, with GnuTLS and Avahi, for
+  `/usr/lib/canopa/print/libcups.so.2`. Only Canopa's print workers load
+  it; `library/cups` stays the system's client. The script stops when less
+  than 6 GB are free, so it runs before the Rust build. CPS strips the
+  library afterwards, so the checksum in
+  `/usr/share/canopa/print-runtime.json` is the unstripped one; nothing
+  reads that file at run time.
 - `scripts/install-system.py` stages the three components into `DESTDIR`,
   and the manifests split them: `apps/canopa` (programs, user units,
   portal descriptors, the private frontend `/usr/lib/canopa/xdg-desktop-portal`
   behind the `/usr/lib/canopa/portal-frontend` wrapper, guides),
   `apps/canopa-login` (greetd integration) and `apps/canopa-oo7` (oo7
   integration). Arch's optional dependencies (stasis, niri, NetworkManager,
-  BlueZ, poppler, geoclue, accountsservice, avahi...) are not required.
+  BlueZ, geoclue, accountsservice, orca, squeekboard...) are not required.
+
+Printing needs programs that the tree does not package yet, which Arch's
+`canopa` depends on: Ghostscript (`gs`), qpdf (`libqpdf`) and poppler
+(`pdftocairo`; Files also draws PDF previews with `pdftoppm`). Print is off
+by default, so the desktop works without them; add the recipes and the
+requirements before turning it on.
 
 The frontend does not replace `apps/xdg-desktop-portal`: a systemd user
 drop-in points `xdg-desktop-portal.service` at the wrapper, which runs the

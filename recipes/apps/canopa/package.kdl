@@ -10,6 +10,8 @@ package "apps/canopa" publisher="canopa-desktop" summary="Canopa desktop environ
     require "apps/glib"
     require "apps/gvfs"
     require "apps/libqalculate-tools"
+    // rsvg-convert, for printing SVG documents.
+    require "apps/librsvg-tools"
     // The upstream frontend (outside Canopa sessions), its systemd unit that
     // this package's drop-in redirects, and the image validators.
     require "apps/xdg-desktop-portal" version=">=1.22.1"
